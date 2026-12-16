@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import random
 
+from serum_mcp.generation.epic_leads import epic_lead
 from serum_mcp.generation.flavour import make_spec, route
 from serum_mcp.generation.spec import PresetSpec
 
@@ -39,6 +40,8 @@ def gate_curve(values, width=.65):
 
 
 def design(flavour, role, index, bpm, seed, profiles=None):
+    if role == "lead" and flavour == "uplifting":
+        return epic_lead(index, bpm, seed, profiles)
     rng = random.Random(f"v2:{seed}:{role}:{index}")
     spec = make_spec(flavour, role, index, bpm, seed).model_dump(by_alias=True)
     arch = ARCHITECTURES[role][index % len(ARCHITECTURES[role])]
