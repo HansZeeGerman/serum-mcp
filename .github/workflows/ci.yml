@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, r2r-flavour-engine]
   pull_request:
     branches: [main]
 
