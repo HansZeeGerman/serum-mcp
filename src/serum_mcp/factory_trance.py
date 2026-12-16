@@ -181,6 +181,7 @@ def main():
     p.add_argument("--bpm",type=float,default=140.)
     p.add_argument("--seed",type=int,default=42)
     p.add_argument("--distance",type=float,default=.15)
+    p.add_argument("--install-unreviewed", action="store_true", help="Install generated candidates without audio screening.")
     a=p.parse_args()
     root=Path(a.root)
     os.environ["SERUM_TABLES_PATH"]=str(root/"Tables")
@@ -206,6 +207,23 @@ def main():
     bank=tests/f"{max(ids,default=0)+1:03d} - Factory Trance Lab"
     bank.mkdir()
     import shutil
+    print("Generated", len(rows), "candidate files", flush=True)
+    if not rows:
+        bank.rmdir()
+        raise SystemExit("No candidate presets generated. See generation errors above.")
+    if a.install_unreviewed:
+        total = 0
+        for role, count in COUNTS.items():
+            selected = [path for r, path in rows if r == role][:count]
+            if not selected:
+                continue
+            target = bank / role
+            target.mkdir()
+            for path in selected:
+                total += 1
+                shutil.copy2(path, target / f"{total:03d} - {path.name}")
+        print("Installed", total, "UNREVIEWED presets to", bank, flush=True)
+        return
     report=[]
     total=0
     for role,count in COUNTS.items():
@@ -217,17 +235,18 @@ def main():
         if not list(role_dir.glob("*.SerumPreset")):
             continue
         renders=stage/(role+"-renders")
-        subprocess.run([a.renderer,str(role_dir),str(renders),
+        proc = subprocess.run([a.renderer,str(role_dir),str(renders),
             "--serum2","/Library/Audio/Plug-Ins/VST3/Serum2.vst3",
             "--note","48" if role in ("bass","midbass","acid") else "60",
             "--duration","4","--tail","2","--sample-rate","48000",
             "--bit-depth","24","--workers","2","--deterministic"],check=False)
+        print("Renderer exit", proc.returncode, "WAV files", len(list(renders.rglob("*.wav"))), flush=True)
         accepted=[]
         for path in sorted(role_dir.glob("*.SerumPreset")):
             # renderer uses filename-safe stems; normalize both sides.
             def key(s):
                 return "".join(c.lower() for c in s if c.isalnum())
-            matches=[w for w in renders.glob("*.wav") if key(w.stem)==key(path.stem)]
+            matches=[w for w in renders.rglob("*.wav") if key(w.stem)==key(path.stem)]
             if not matches:
                 report.append(dict(name=path.name,status="render missing"))
                 continue
