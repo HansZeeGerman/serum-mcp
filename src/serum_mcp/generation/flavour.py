@@ -129,7 +129,7 @@ def make_spec(flavour: Flavour, role: Role, index: int, bpm: float, seed: int):
         delay_index=len(chain)
         chain.append(fx("FXDelay",10 if role=="acid" else 17,
                         kParamBeatSync=0.,kParamTimeL=min(.34,beat*.5),
-                        kParamTimeR=min(.32,beat*.75),kParamFeedback=p["feedback"],kParamFreq=4200.))
+                        kParamTimeR=min(.32,beat*(.75 if bpm>=141 else .5)),kParamFeedback=p["feedback"],kParamFreq=4200.))
         mods.append(route("macro3",f"fx{delay_index}.wet",18))
         verb_index=len(chain)
         chain.append(fx("FXReverb",p["space"]*(.45 if tight else 1.),
@@ -141,12 +141,24 @@ def make_spec(flavour: Flavour, role: Role, index: int, bpm: float, seed: int):
         # A useful fourth macro for a dry bass, no fake spatial control.
         macros[3]["name"]="WEIGHT"
         mods.append(route("macro3","filter0.drive",12))
+    arp = None
+    if role=="acid" and index%3 != 2:
+        motifs = (
+            (0,0,None,12,0,0,7,None,0,12,0,0,None,3,0,7),
+            (0,None,0,7,0,12,None,0,0,3,None,0,12,0,7,None),
+            (0,0,1,None,0,12,0,7,None,0,1,0,7,None,12,0),
+        )
+        notes = motifs[index%len(motifs)]
+        arp = dict(shape="pattern",rate=.5,gate=85.,pattern_step_beats=.25,
+                   pattern_length_beats=4.,pattern=[
+                    dict(step=i,note_offset=n,length_steps=1.15 if i in (3,9) and i<15 and notes[i+1] is not None else .72)
+                    for i,n in enumerate(notes) if n is not None])
     # Native preset names are unique within each role, seeded variant bank.
     return PresetSpec.model_validate(dict(
         name=f"{LABELS[role]} - R2R {NAMES[index%len(NAMES)]} {index+1:03d}",
         description=f"{flavour} {role}, {bpm:g} BPM delay calibration; original palette {table}.",
         oscillators=osc,filters=filt,envelopes=env,lfos=lfos,macros=macros,
-        fx_chain=chain,mod_routes=mods,
+        fx_chain=chain,mod_routes=mods,arp=arp,
         **{"global":dict(mono=mono,portamento_time=.065 if role=="acid" else 0.,
                          master_volume=.32,poly_count=8,limit_same_note_polyphony=True)}
     ))
