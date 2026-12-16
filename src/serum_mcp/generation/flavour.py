@@ -129,7 +129,7 @@ def make_spec(flavour: Flavour, role: Role, index: int, bpm: float, seed: int):
         delay_index=len(chain)
         chain.append(fx("FXDelay",10 if role=="acid" else 17,
                         kParamBeatSync=0.,kParamTimeL=min(.34,beat*.5),
-                        kParamTimeR=min(.32,beat*(.75 if bpm>=141 else .5)),kParamFeedback=p["feedback"],kParamFreq=4200.))
+                        kParamTimeR=min(.32,beat*.75),kParamFeedback=p["feedback"],kParamFreq=4200.))
         mods.append(route("macro3",f"fx{delay_index}.wet",18))
         verb_index=len(chain)
         chain.append(fx("FXReverb",p["space"]*(.45 if tight else 1.),
@@ -142,7 +142,7 @@ def make_spec(flavour: Flavour, role: Role, index: int, bpm: float, seed: int):
         macros[3]["name"]="WEIGHT"
         mods.append(route("macro3","filter0.drive",12))
     arp = None
-    if role=="acid" and index%3 != 2:
+    if role=="acid" and index%4 != 3:
         motifs = (
             (0,0,None,12,0,0,7,None,0,12,0,0,None,3,0,7),
             (0,None,0,7,0,12,None,0,0,3,None,0,12,0,7,None),
