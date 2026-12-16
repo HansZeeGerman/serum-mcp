@@ -134,6 +134,7 @@ def design(recipe, variant, seed, bpm):
                  pattern_length_beats=2.,pattern=[dict(step=k,note_offset=n,
                  length_steps=.75) for k,n in enumerate(notes)])
     return PresetSpec.model_validate(dict(name=f"{role.upper()} - {name} {ART[variant]}",
+        description=f"Factory wavetable trance {role}: {name} {ART[variant]}",
         oscillators=osc,filters=[dict(type=flt,cutoff=clamp(cut+rng.uniform(-.025,.025),0.,1.),
         resonance=58 if role=="acid" else 22,drive=22 if drive>45 else 7)],
         envelopes=[dict(attack=attack,decay=decay,sustain=sustain,release=release),
