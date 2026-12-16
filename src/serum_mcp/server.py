@@ -1175,6 +1175,25 @@ def analyze_sample_file(path: str) -> str:
     return _analyze_sample_file(path)
 
 
+@mcp.tool(title="R2R Flavour Bank")
+def generate_flavour_bank(
+    flavour: str, roles: dict[str, int], bpm: float | None = None,
+    seed: int = 1, dry_run: bool = True,
+) -> str:
+    """Plan or write a cohesive original trance/techno soundbank.
+    Interpret the producer's musical context into a flavour (uplifting,
+    tech_trance, acid_techno, melodic_techno), counts for acid/gate/bass/
+    lead/pluck/pad/stab, tempo and seed. Inspect the dry run first.
+    Each patch has role-aware synthesis, ordered FX and working mod routes.
+    Dry run is the default; set false to write native files in a new folder.
+    Delay times are calibrated to the selected BPM, not dynamically synced.
+    Output is structurally designed, not auditioned. Use describe_preset
+    and real Serum listening tests for refinement.
+    """
+    from serum_mcp.generation.flavour import flavour_bank
+    return flavour_bank(flavour, roles, bpm, seed, dry_run)
+
+
 def main() -> None:
     mcp.run()
 
